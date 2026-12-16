@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3LINK NETWORKS — ISP Billing & POP Staff Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #eef2f7;
+      overflow-x: hidden;
+    }
+    .font-code { font-family: 'JetBrains Mono', monospace; }
+
+    @keyframes premiumPopIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes tabReveal {
+      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes activePulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .anim-login-card { animation: premiumPopIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-tab-enter { animation: tabReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-nav-active { animation: activePulseGlow 2.2s infinite; }
+    .anim-float { animation: floatSoft 3s ease-in-out infinite; }
+
+    .sidebar-transition { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .btn-press { transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+    .btn-press:active { transform: scale(0.96); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+  </style>
+</head>
+<body class="text-slate-900 antialiased">
+
+  <!-- ==================== PREMIUM LOGIN PAGE ==================== -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-950 p-4 relative overflow-hidden">
+    <div class="w-full max-w-sm bg-white/95 backdrop-blur rounded-2xl shadow-2xl overflow-hidden border border-white/40 anim-login-card">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-5 py-6 text-center text-white">
+        <div class="w-12 h-12 mx-auto bg-white/20 rounded-xl flex items-center justify-center mb-2.5 shadow-inner anim-float">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-wide">3LINK NETWORKS</h1>
+        <p class="text-blue-100 text-[11px] mt-0.5 uppercase tracking-widest font-semibold">ISP Billing & POP Portal</p>
+      </div>
+
+      <form id="loginForm" class="p-5 sm:p-6 space-y-4">
+        <div id="loginError" class="hidden bg-rose-50 border border-rose-300 text-rose-700 text-xs px-3 py-2 rounded-lg font-bold text-center anim-tab-enter">
+          Invalid Username or Password!
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Username</label>
+          <input type="text" id="loginUser" required placeholder="Enter Username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none text-xs sm:text-sm font-semibold text-slate-900 transition" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter Password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none text-xs sm:text-sm font-semibold text-slate-900 transition" />
+        </div>
+
+        <button type="submit"
+          class="btn-press w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-blue-600/25 text-xs sm:text-sm tracking-wide">
+          LOGIN NOW
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center">
+          <p class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Developer MD NAHID HASSAN</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN COMPACT DASHBOARD ==================== -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="menuToggleBtn" onclick="toggleSidebar()"
+            class="btn-press flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <h1 class="font-extrabold text-sm sm:text-base text-white tracking-tight">3LINK NETWORKS</h1>
+            </div>
+            <p id="syncStatusText" class="text-[10px] text-emerald-400 font-semibold hidden sm:block">Cloud Sync Active</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="text-right hidden md:block">
+            <p id="loggedInName" class="text-xs font-bold text-white leading-tight">Admin</p>
+            <p id="loggedInSiteInfo" class="text-[10px] text-cyan-300 font-bold uppercase">ALL POPs</p>
+          </div>
+          <span id="roleBadge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30">ADMIN</span>
+          <button onclick="logout()"
+            class="btn-press bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 transition-opacity"></div>
+
+    <!-- Animated Slide-out Sidebar Menu -->
+    <aside id="sidebarDrawer"
+      class="fixed top-0 left-0 h-full w-64 bg-slate-950 text-white z-50 transform -translate-x-full sidebar-transition flex flex-col justify-between shadow-2xl border-r border-slate-800">
+      <div>
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-white">3LINK NETWORKS</h2>
+            <p class="text-[11px] text-slate-400">Navigation & Support</p>
+          </div>
+          <button onclick="toggleSidebar()" class="btn-press p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="p-3 space-y-1.5">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard"
+            class="nav-btn btn-press w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white anim-nav-active">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Dashboard
+          </button>
+
+          <button onclick="switchTab('addCustomer')" id="nav-addCustomer"
+            class="nav-btn btn-press w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:translate-x-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            Add Customer
+          </button>
+
+          <button onclick="switchTab('userExport')" id="nav-userExport"
+            class="nav-btn btn-press w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:translate-x-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            User Export / Excel
+          </button>
+
+          <button onclick="switchTab('access')" id="nav-access"
+            class="nav-btn btn-press w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:translate-x-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            POP Staff & Access
+          </button>
+
+          <!-- WhatsApp Help Line Button -->
+          <div class="pt-3 mt-2 border-t border-slate-800">
+            <a href="https://wa.me/8801303637752" target="_blank" rel="noopener noreferrer"
+              class="btn-press w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20.52 3.48A11.82 11.82 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.27-1.64a11.9 11.9 0 005.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.05 21.8h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.21-3.72.98.99-3.63-.24-.37a9.9 9.9 0 01-1.52-5.22c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 012.9 7.01c0 5.47-4.45 9.92-9.91 9.92zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+                </svg>
+                <span>Help Line</span>
+              </span>
+              <span class="text-[10px] font-code bg-black/25 px-1.5 py-0.5 rounded">01303637752</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-slate-800 text-center">
+        <p class="text-[10px] text-slate-400 font-bold">Developer MD NAHID HASSAN</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+      <!-- ==================== TAB 1: COMPACT DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-4 anim-tab-enter">
+        <!-- Staff POP Banner -->
+        <div id="staffSiteBanner" class="hidden bg-gradient-to-r from-indigo-900 to-blue-900 text-white px-4 py-2.5 rounded-xl flex items-center justify-between shadow-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-cyan-400 text-slate-950 text-[10px] font-black uppercase">POP</span>
+            <span id="staffSiteLabel" class="font-extrabold text-xs sm:text-sm">Nizampur-pop</span>
+          </div>
+          <span class="text-[11px] text-indigo-200 hidden sm:inline">Assigned POP Customers Only</span>
+        </div>
+
+        <!-- Compact Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[10px] font-extrabold uppercase text-slate-500">Total Users</p>
+            <h3 id="statTotal" class="text-xl font-black text-slate-900 mt-0.5">0</h3>
+          </div>
+          <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[10px] font-extrabold uppercase text-emerald-600">Active Users</p>
+            <h3 id="statActive" class="text-xl font-black text-emerald-600 mt-0.5">0</h3>
+          </div>
+          <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[10px] font-extrabold uppercase text-rose-600">Expired / Due</p>
+            <h3 id="statExpired" class="text-xl font-black text-rose-600 mt-0.5">0</h3>
+          </div>
+          <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[10px] font-extrabold uppercase text-indigo-600">Monthly Bill</p>
+            <h3 id="statRevenue" class="text-xl font-black text-indigo-700 mt-0.5">৳0</h3>
+          </div>
+        </div>
+
+        <!-- Search & Filters Bar -->
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row gap-2.5 justify-between items-center">
+          <div class="relative w-full md:w-72">
+            <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="Search Cust ID, Username, Mobile..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:border-blue-600 outline-none" />
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <select id="siteFilter" onchange="renderTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:border-blue-600">
+              <option value="ALL">All POPs</option>
+            </select>
+
+            <select id="statusFilter" onchange="renderTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:border-blue-600">
+              <option value="ALL">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Expired">Expired</option>
+              <option value="Free">Free</option>
+              <option value="Pending">Pending</option>
+            </select>
+
+            <button id="quickAddBtn" onclick="switchTab('addCustomer')"
+              class="btn-press flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">
+              + New User
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Selection & Mark-to-POP Bar -->
+        <div id="bulkActionBar" class="hidden bg-indigo-950 text-white px-4 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2.5 shadow-sm anim-tab-enter">
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-code" id="selectedUsersCount">0</span>
+            <span>users marked</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="bulkTargetPop" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold outline-none">
+              <!-- Populated with POP list -->
+            </select>
+            <button onclick="assignMarkedUsersToPop()"
+              class="btn-press bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
+              Send to Selected POP
+            </button>
+            <button onclick="clearSelection()"
+              class="btn-press bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact High-Contrast Customer Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  <th class="py-2.5 px-3 w-9">
+                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="w-3.5 h-3.5 rounded cursor-pointer" />
+                  </th>
+                  <th class="py-2.5 px-3">Cust ID</th>
+                  <th class="py-2.5 px-3">Username</th>
+                  <th class="py-2.5 px-3">Name</th>
+                  <th class="py-2.5 px-3">Mobile</th>
+                  <th class="py-2.5 px-3">POP</th>
+                  <th class="py-2.5 px-3">Package</th>
+                  <th class="py-2.5 px-3">Bill</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="hidden py-10 text-center text-slate-500">
+            <p class="font-extrabold text-sm text-slate-700">No customers found!</p>
+            <p class="text-[11px] mt-0.5">Add a user or upload an Excel file.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ADD CUSTOMER ==================== -->
+      <section id="tab-addCustomer" class="hidden max-w-xl mx-auto anim-tab-enter">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-base font-extrabold text-slate-900">Add PPPoE Customer</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Select POP and enter customer billing details</p>
+
+          <form id="addCustomerForm" class="mt-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Cust ID *</label>
+                <input type="text" id="inClientCode" required placeholder="e.g. lkp1248"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">PPPoE Username *</label>
+                <input type="text" id="inPppoe" required placeholder="e.g. g@masum-rm"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-code font-bold text-indigo-950 focus:border-blue-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Customer Name *</label>
+                <input type="text" id="inName" required placeholder="Full Name"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Mobile *</label>
+                <input type="text" id="inPhone" required placeholder="017XXXXXXXX"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 focus:border-blue-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">POP / Site *</label>
+                <select id="inSite" class="pop-select w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-900 bg-white outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Package</label>
+                <input type="text" id="inPackage" value="Family+"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:border-blue-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Net Bill (৳)</label>
+                <input type="number" id="inBill" value="500"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Status</label>
+                <select id="inStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 bg-white outline-none">
+                  <option value="Active">Active</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Free">Free</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-2 flex gap-2.5">
+              <button type="submit"
+                class="btn-press flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm">
+                Save Customer
+              </button>
+              <button type="button" onclick="switchTab('dashboard')"
+                class="btn-press px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: USER EXPORT / EXCEL IMPORT ==================== -->
+      <section id="tab-userExport" class="hidden space-y-4 anim-tab-enter">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <h2 class="text-sm font-extrabold text-slate-900">1. Upload Excel File (.xlsx / .xls / .csv)</h2>
+            <p class="text-[11px] text-slate-600">Auto-detects header row and maps Cust ID, Username, Mobile, POP, Package, Net Bill & Status.</p>
+
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-xl p-5 cursor-pointer transition">
+              <svg class="w-8 h-8 text-blue-600 mb-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span class="text-xs font-extrabold text-blue-700">Choose Excel File</span>
+              <span id="selectedFileName" class="text-[10px] text-slate-500 mt-0.5">.xlsx, .xls, .csv</span>
+              <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" />
+            </label>
+
+            <button onclick="downloadSampleExcel()"
+              class="btn-press bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold">
+              Download Sample Excel
+            </button>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between space-y-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">2. Export Users to Excel</h2>
+              <p class="text-[11px] text-slate-600 mt-0.5">Download customer list backup as `.xlsx`.</p>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="exportUsersToExcel()"
+                class="btn-press w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm">
+                Download Customer List (.xlsx)
+              </button>
+              <button id="clearAllBtn" onclick="clearAllUsers()"
+                class="btn-press w-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold py-2 rounded-xl text-xs border border-rose-200">
+                Clear All Customer Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Excel Mapping & Preview -->
+        <div id="excelPreviewCard" class="hidden bg-white p-5 rounded-2xl border border-blue-300 shadow-sm space-y-3 anim-tab-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Excel Preview (<span id="previewCount">0</span> users)</h3>
+              <p class="text-[11px] text-slate-600">Header Row: <span id="detectedHeaderInfo" class="font-extrabold text-blue-700">Row 1</span></p>
+            </div>
+            <button onclick="confirmExcelImport()"
+              class="btn-press bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">
+              Confirm & Save Users
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 bg-slate-100 p-3 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Cust ID</label>
+              <select id="mapClientCode" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Username</label>
+              <select id="mapPppoe" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Name</label>
+              <select id="mapName" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Mobile</label>
+              <select id="mapPhone" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">POP</label>
+              <select id="mapSite" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Package</label>
+              <select id="mapPackage" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Net Bill</label>
+              <select id="mapBill" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-extrabold uppercase text-slate-600 mb-1">Status</label>
+              <select id="mapStatus" onchange="refreshPreviewTable()" class="w-full p-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white"></select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-64 border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-slate-900 text-white font-bold uppercase sticky top-0">
+                <tr>
+                  <th class="p-2">Cust ID</th>
+                  <th class="p-2">Username</th>
+                  <th class="p-2">Name</th>
+                  <th class="p-2">Mobile</th>
+                  <th class="p-2">POP</th>
+                  <th class="p-2">Package</th>
+                  <th class="p-2">Bill</th>
+                  <th class="p-2">Status</th>
+                </tr>
+              </thead>
+              <tbody id="previewTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: POP STAFF & ACCESS CONTROL (ADMIN) ==================== -->
+      <section id="tab-access" class="hidden space-y-4 anim-tab-enter">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Create POP Staff Form -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">+ Create POP Staff Account</h2>
+              <p class="text-[11px] text-slate-600">Select POP for each staff member so they only see their own POP users.</p>
+            </div>
+
+            <form id="addStaffForm" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Staff Name *</label>
+                  <input type="text" id="newStaffName" required placeholder="e.g. Masum Staff"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-blue-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Select POP *</label>
+                  <select id="newStaffSite" class="pop-select-all w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/50 text-xs font-extrabold text-indigo-950 outline-none"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Username *</label>
+                  <input type="text" id="newStaffUser" required placeholder="e.g. nizampur_user"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-code font-bold focus:border-blue-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Password *</label>
+                  <input type="text" id="newStaffPass" required placeholder="e.g. 12345"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-code font-bold focus:border-blue-600 outline-none" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <p class="text-[10px] font-extrabold text-slate-800 mb-1.5 uppercase">Permissions:</p>
+                <div class="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-700">
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="newPermAdd" checked class="w-3.5 h-3.5 rounded text-blue-600" />
+                    <span>Add User</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="newPermEdit" checked class="w-3.5 h-3.5 rounded text-blue-600" />
+                    <span>Edit User</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="newPermDelete" class="w-3.5 h-3.5 rounded text-blue-600" />
+                    <span>Delete User</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="newPermExcel" class="w-3.5 h-3.5 rounded text-blue-600" />
+                    <span>Excel Import/Export</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit"
+                class="btn-press w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm">
+                Create POP Staff
+              </button>
+            </form>
+          </div>
+
+          <!-- Admin Credentials & Cloud Status -->
+          <div class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <h2 class="text-sm font-extrabold text-slate-900">Admin Login Settings</h2>
+              <form id="adminAuthForm" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Admin Username</label>
+                    <input type="text" id="setAdminUser" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold text-slate-700 mb-1">Admin Password</label>
+                    <input type="text" id="setAdminPass" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+                  </div>
+                </div>
+                <button type="submit"
+                  class="btn-press bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold">
+                  Update Admin
+                </button>
+              </form>
+            </div>
+
+            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold text-emerald-950">Firebase Realtime Database</h3>
+                <span id="cloudBadge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-600 text-white">CONNECTED</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="url" id="firebaseUrlInput"
+                  class="flex-1 px-2.5 py-1.5 rounded-xl border border-emerald-300 text-[11px] font-code bg-white outline-none" />
+                <button onclick="saveFirebaseUrl()"
+                  class="btn-press bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
+                  Sync Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff List Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">All POP Staff Accounts (<span id="staffCountBadge">0</span>)</h3>
+              <p class="text-[11px] text-slate-500">Assigned POP, Username, Password & Permissions</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Staff Name</th>
+                  <th class="py-2.5 px-3">Assigned POP</th>
+                  <th class="py-2.5 px-3">Username</th>
+                  <th class="py-2.5 px-3">Password</th>
+                  <th class="py-2.5 px-3">Permissions</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-3 text-center text-[11px] font-bold">
+      3LINK NETWORKS &bull; Developer MD NAHID HASSAN
+    </footer>
+  </div>
+
+  <!-- ==================== EDIT CUSTOMER MODAL ==================== -->
+  <div id="editModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-3 anim-tab-enter">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">Edit Customer</h3>
+        <button onclick="closeEditModal()" class="text-slate-500 hover:text-slate-900 font-black text-lg">&times;</button>
+      </div>
+
+      <form id="editCustomerForm" class="space-y-2.5">
+        <input type="hidden" id="editIndex" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Cust ID</label>
+            <input type="text" id="editClientCode" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">PPPoE Username</label>
+            <input type="text" id="editPppoe" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-code font-bold text-indigo-950" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Name</label>
+            <input type="text" id="editName" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Mobile</label>
+            <input type="text" id="editPhone" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">POP / Site</label>
+            <select id="editSite" class="pop-select w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Package</label>
+            <input type="text" id="editPackage" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Bill (৳)</label>
+            <input type="number" id="editBill" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Status</label>
+            <select id="editStatus" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="Active">Active</option>
+              <option value="Expired">Expired</option>
+              <option value="Free">Free</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeEditModal()" class="btn-press px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="btn-press px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT STAFF MODAL ==================== -->
+  <div id="editStaffModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-3 anim-tab-enter">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">Edit POP Staff & Permissions</h3>
+        <button onclick="closeEditStaffModal()" class="text-slate-500 hover:text-slate-900 font-black text-lg">&times;</button>
+      </div>
+
+      <form id="editStaffForm" class="space-y-2.5">
+        <input type="hidden" id="editStaffIndex" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Staff Name</label>
+            <input type="text" id="editStaffName" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Assigned POP</label>
+            <select id="editStaffSite" class="pop-select-all w-full px-3 py-1.5 rounded-xl border border-indigo-300 text-xs font-extrabold bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Username</label>
+            <input type="text" id="editStaffUser" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-code font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-600 mb-1">Password</label>
+            <input type="text" id="editStaffPass" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-code font-bold" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-1.5">
+          <p class="text-[10px] font-extrabold text-slate-800 uppercase">Permissions:</p>
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-700">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="editPermAdd" class="w-3.5 h-3.5 rounded text-blue-600" />
+              <span>Add User</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="editPermEdit" class="w-3.5 h-3.5 rounded text-blue-600" />
+              <span>Edit User</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="editPermDelete" class="w-3.5 h-3.5 rounded text-blue-600" />
+              <span>Delete User</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="editPermExcel" class="w-3.5 h-3.5 rounded text-blue-600" />
+              <span>Excel Import/Export</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeEditStaffModal()" class="btn-press px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="btn-press px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const HARDCODED_FIREBASE_URL = "https://linknetwors-default-rtdb.firebaseio.com";
+
+    const POP_LIST = [
+      "Nizampur-pop",
+      "Basabari-pop",
+      "Gorpara-pop",
+      "Lakkanpur-pop",
+      "Sikarpur-pop",
+      "Saratola-pop"
+    ];
+
+    const DEFAULT_AUTH = {
+      adminUser: 'nahid',
+      adminPass: 'nahid1263',
+      staffList: [
+        {
+          name: 'Nizampur Staff',
+          assignedSite: 'Nizampur-pop',
+          username: 'nizampur',
+          password: '123',
+          permissions: { add: true, edit: true, delete: false, excel: false }
+        }
+      ]
+    };
+
+    const SAMPLE_USERS = [
+      { clientCode: 'lkp1248', pppoe: 'g@masum-rm', name: 'g@masum-rm', phone: '01758656561', site: 'Nizampur-pop', pkg: 'All Rounder-D', bill: 500, status: 'Active' },
+      { clientCode: 'lkp1257', pppoe: 'g@jakir-rm', name: 'g@jakir-rm', phone: '01983220611', site: 'Basabari-pop', pkg: 'Family+', bill: 500, status: 'Active' }
+    ];
+
+    let authConfig = JSON.parse(localStorage.getItem('3link_auth_v4')) || DEFAULT_AUTH;
+    let users = JSON.parse(localStorage.getItem('3link_users_v4')) || SAMPLE_USERS;
+    let firebaseUrl = localStorage.getItem('3link_firebase_url') || HARDCODED_FIREBASE_URL;
+    let currentSession = JSON.parse(sessionStorage.getItem('3link_session_v4')) || null;
+    let selectedUserIndices = new Set();
+
+    let rawExcelRows = [];
+    let excelHeaders = [];
+
+    // ==================== POP DROPDOWN POPULATOR ====================
+    function populatePopDropdowns() {
+      const extraSites = users.map(u => (u.site || '').trim()).filter(Boolean);
+      const allPops = [...new Set([...POP_LIST, ...extraSites])];
+
+      document.querySelectorAll('.pop-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = allPops.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        if (prev && allPops.includes(prev)) sel.value = prev;
+      });
+
+      document.querySelectorAll('.pop-select-all').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">ALL POPs</option>` +
+          allPops.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        if (prev) sel.value = prev;
+      });
+
+      const siteFilter = document.getElementById('siteFilter');
+      const prevFilter = siteFilter.value;
+      siteFilter.innerHTML = `<option value="ALL">All POPs</option>` +
+        allPops.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (prevFilter && (prevFilter === 'ALL' || allPops.includes(prevFilter))) siteFilter.value = prevFilter;
+
+      const bulkPop = document.getElementById('bulkTargetPop');
+      const prevBulk = bulkPop.value;
+      bulkPop.innerHTML = allPops.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (prevBulk && allPops.includes(prevBulk)) bulkPop.value = prevBulk;
+    }
+
+    // ==================== CLOUD SYNC ENGINE ====================
+    async function syncFromCloud() {
+      if (!firebaseUrl) return;
+      const cleanUrl = firebaseUrl.replace(/\/$/, '');
+      try {
+        const res = await fetch(`${cleanUrl}/3link_data.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data) {
+          if (Array.isArray(data.users)) {
+            users = data.users;
+            localStorage.setItem('3link_users_v4', JSON.stringify(users));
+          }
+          if (data.authConfig) {
+            authConfig = data.authConfig;
+            localStorage.setItem('3link_auth_v4', JSON.stringify(authConfig));
+          }
+          updateSyncUI(true);
+          if (currentSession) {
+            populatePopDropdowns();
+            renderTable();
+            renderStaffTable();
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud sync fetch error:', err);
+      }
+    }
+
+    async function saveState() {
+      localStorage.setItem('3link_users_v4', JSON.stringify(users));
+      localStorage.setItem('3link_auth_v4', JSON.stringify(authConfig));
+
+      if (!firebaseUrl) return;
+      const cleanUrl = firebaseUrl.replace(/\/$/, '');
+      try {
+        await fetch(`${cleanUrl}/3link_data.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ users, authConfig, updatedAt: Date.now() })
+        });
+        updateSyncUI(true);
+      } catch (err) {
+        console.warn('Cloud sync push error:', err);
+      }
+    }
+
+    function saveFirebaseUrl() {
+      const url = document.getElementById('firebaseUrlInput').value.trim();
+      firebaseUrl = url;
+      localStorage.setItem('3link_firebase_url', url);
+      if (url) {
+        saveState().then(() => {
+          alert('Synced with Firebase Cloud Database!');
+          updateSyncUI(true);
+        });
+      }
+    }
+
+    function updateSyncUI(connected) {
+      const statusText = document.getElementById('syncStatusText');
+      const cloudBadge = document.getElementById('cloudBadge');
+      if (connected && firebaseUrl) {
+        statusText.textContent = 'Cloud Sync Active • Live';
+        if (cloudBadge) {
+          cloudBadge.textContent = 'CONNECTED';
+          cloudBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-600 text-white';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      populatePopDropdowns();
+      if (firebaseUrl) {
+        document.getElementById('firebaseUrlInput').value = firebaseUrl;
+        await syncFromCloud();
+        setInterval(syncFromCloud, 15000);
+      }
+      if (currentSession) {
+        showDashboard();
+      }
+    });
+
+    // ==================== LOGIN & SESSION ====================
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (firebaseUrl) await syncFromCloud();
+
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const errBox = document.getElementById('loginError');
+
+      if (u === authConfig.adminUser && p === authConfig.adminPass) {
+        currentSession = {
+          role: 'ADMIN',
+          name: 'MD NAHID HASSAN',
+          username: u,
+          assignedSite: 'ALL',
+          permissions: { add: true, edit: true, delete: true, excel: true }
+        };
+        sessionStorage.setItem('3link_session_v4', JSON.stringify(currentSession));
+        errBox.classList.add('hidden');
+        showDashboard();
+        return;
+      }
+
+      const matchedStaff = (authConfig.staffList || []).find(s => s.username === u && s.password === p);
+      if (matchedStaff) {
+        currentSession = {
+          role: 'STAFF',
+          name: matchedStaff.name,
+          username: matchedStaff.username,
+          assignedSite: (matchedStaff.assignedSite || 'ALL').trim(),
+          permissions: matchedStaff.permissions
+        };
+        sessionStorage.setItem('3link_session_v4', JSON.stringify(currentSession));
+        errBox.classList.add('hidden');
+        showDashboard();
+        return;
+      }
+
+      errBox.classList.remove('hidden');
+    });
+
+    function logout() {
+      sessionStorage.removeItem('3link_session_v4');
+      currentSession = null;
+      selectedUserIndices.clear();
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+
+      const isAdmin = currentSession.role === 'ADMIN';
+      const siteScope = currentSession.assignedSite || 'ALL';
+
+      document.getElementById('loggedInName').textContent = currentSession.name;
+      document.getElementById('loggedInSiteInfo').textContent =
+        siteScope.toUpperCase() === 'ALL' ? 'ALL POPs' : siteScope;
+
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = isAdmin ? 'ADMIN' : siteScope;
+      badge.className = isAdmin
+        ? 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30'
+        : 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-cyan-400 text-slate-950';
+
+      const staffBanner = document.getElementById('staffSiteBanner');
+      if (!isAdmin && siteScope.toUpperCase() !== 'ALL') {
+        staffBanner.classList.remove('hidden');
+        document.getElementById('staffSiteLabel').textContent = siteScope;
+        document.getElementById('inSite').value = siteScope;
+      } else {
+        staffBanner.classList.add('hidden');
+      }
+
+      populatePopDropdowns();
+      applyRolePermissions();
+      loadAccessSettings();
+      renderStaffTable();
+      renderTable();
+      updateSyncUI(Boolean(firebaseUrl));
+      switchTab('dashboard');
+    }
+
+    function applyRolePermissions() {
+      const isAdmin = currentSession.role === 'ADMIN';
+      const perms = currentSession.permissions || {};
+      const siteScope = (currentSession.assignedSite || 'ALL').toUpperCase();
+
+      document.getElementById('nav-access').classList.toggle('hidden', !isAdmin);
+      document.getElementById('nav-addCustomer').classList.toggle('hidden', !isAdmin && !perms.add);
+      document.getElementById('quickAddBtn').classList.toggle('hidden', !isAdmin && !perms.add);
+      document.getElementById('nav-userExport').classList.toggle('hidden', !isAdmin && !perms.excel);
+      document.getElementById('clearAllBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('siteFilter').classList.toggle('hidden', !isAdmin && siteScope !== 'ALL');
+    }
+
+    function toggleSidebar() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const isClosed = drawer.classList.contains('-translate-x-full');
+
+      if (isClosed) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      ['dashboard', 'addCustomer', 'userExport', 'access'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.add('hidden');
+        const navBtn = document.getElementById('nav-' + t);
+        if (navBtn) {
+          navBtn.classList.remove('bg-blue-600', 'text-white', 'anim-nav-active');
+          navBtn.classList.add('text-slate-300');
+        }
+      });
+
+      const targetSec = document.getElementById('tab-' + tabName);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+        targetSec.classList.remove('anim-tab-enter');
+        void targetSec.offsetWidth;
+        targetSec.classList.add('anim-tab-enter');
+      }
+
+      const activeBtn = document.getElementById('nav-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-blue-600', 'text-white', 'anim-nav-active');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      const drawer = document.getElementById('sidebarDrawer');
+      if (!drawer.classList.contains('-translate-x-full')) {
+        toggleSidebar();
+      }
+    }
+
+    // ==================== BULK MARK & POP ASSIGNMENT ====================
+    function toggleSelectUser(idx, checked) {
+      if (checked) selectedUserIndices.add(idx);
+      else selectedUserIndices.delete(idx);
+      updateBulkBar();
+    }
+
+    function toggleSelectAll(masterCheckbox) {
+      const checkboxes = document.querySelectorAll('.row-user-checkbox');
+      checkboxes.forEach(cb => {
+        const idx = Number(cb.dataset.idx);
+        cb.checked = masterCheckbox.checked;
+        if (masterCheckbox.checked) selectedUserIndices.add(idx);
+        else selectedUserIndices.delete(idx);
+      });
+      updateBulkBar();
+    }
+
+    function clearSelection() {
+      selectedUserIndices.clear();
+      const master = document.getElementById('selectAllCheckbox');
+      if (master) master.checked = false;
+      document.querySelectorAll('.row-user-checkbox').forEach(cb => (cb.checked = false));
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkActionBar');
+      const countEl = document.getElementById('selectedUsersCount');
+      const canAssign = currentSession.role === 'ADMIN' || currentSession.permissions?.edit;
+
+      if (selectedUserIndices.size > 0 && canAssign) {
+        countEl.textContent = selectedUserIndices.size;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function assignMarkedUsersToPop() {
+      const targetPop = document.getElementById('bulkTargetPop').value;
+      if (!targetPop || selectedUserIndices.size === 0) return;
+
+      selectedUserIndices.forEach(idx => {
+        if (users[idx]) {
+          users[idx].site = targetPop;
+        }
+      });
+
+      const movedCount = selectedUserIndices.size;
+      selectedUserIndices.clear();
+      saveState();
+      populatePopDropdowns();
+      renderTable();
+      alert(`${movedCount} marked user(s) sent to ${targetPop}!`);
+    }
+
+    // ==================== CUSTOMER TABLE & CRUD ====================
+    function renderTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const siteFilterVal = document.getElementById('siteFilter').value;
+      const tbody = document.getElementById('userTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      const isAdmin = currentSession.role === 'ADMIN';
+      const perms = currentSession.permissions || {};
+      const canEdit = isAdmin || perms.edit;
+      const canDelete = isAdmin || perms.delete;
+      const staffSite = (currentSession.assignedSite || 'ALL').trim().toLowerCase();
+
+      const siteScopedUsers = users.map((u, idx) => ({ ...u, originalIndex: idx })).filter(u => {
+        if (isAdmin || staffSite === 'all' || staffSite === '') return true;
+        return (u.site || '').trim().toLowerCase() === staffSite;
+      });
+
+      let activeCount = 0;
+      let expiredCount = 0;
+      let totalBill = 0;
+
+      siteScopedUsers.forEach(u => {
+        if (u.status === 'Active') activeCount++;
+        if (u.status === 'Expired') expiredCount++;
+        totalBill += Number(u.bill) || 0;
+      });
+
+      document.getElementById('statTotal').textContent = siteScopedUsers.length;
+      document.getElementById('statActive').textContent = activeCount;
+      document.getElementById('statExpired').textContent = expiredCount;
+      document.getElementById('statRevenue').textContent = '৳' + totalBill.toLocaleString();
+
+      const filtered = siteScopedUsers.filter(u => {
+        const matchesQuery =
+          (u.clientCode || '').toLowerCase().includes(query) ||
+          (u.pppoe || '').toLowerCase().includes(query) ||
+          (u.name || '').toLowerCase().includes(query) ||
+          (u.phone || '').toLowerCase().includes(query) ||
+          (u.site || '').toLowerCase().includes(query);
+        const matchesStatus = statusFilter === 'ALL' || u.status === statusFilter;
+        const matchesSiteDropdown = siteFilterVal === 'ALL' || (u.site || '') === siteFilterVal;
+        return matchesQuery && matchesStatus && matchesSiteDropdown;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        updateBulkBar();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(u => {
+        const badgeStyle = u.status === 'Active'
+          ? 'bg-emerald-600 text-white'
+          : u.status === 'Expired'
+            ? 'bg-rose-600 text-white'
+            : u.status === 'Free'
+              ? 'bg-purple-600 text-white'
+              : 'bg-amber-500 text-slate-950';
+
+        const isChecked = selectedUserIndices.has(u.originalIndex) ? 'checked' : '';
+
+        return `
+          <tr class="hover:bg-blue-50/70 transition">
+            <td class="py-2.5 px-3">
+              <input type="checkbox" data-idx="${u.originalIndex}" ${isChecked}
+                onchange="toggleSelectUser(${u.originalIndex}, this.checked)"
+                class="row-user-checkbox w-3.5 h-3.5 rounded cursor-pointer" />
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-extrabold text-[11px] text-slate-900">
+                ${escapeHtml(u.clientCode)}
+              </span>
+            </td>
+            <td class="py-2.5 px-3">
+              <button onclick="copyText('${escapeHtml(u.pppoe)}')" title="Click to copy"
+                class="btn-press px-2.5 py-0.5 rounded-md bg-slate-900 hover:bg-indigo-900 text-amber-300 font-code text-[11px] font-bold">
+                ${escapeHtml(u.pppoe)}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(u.name)}</td>
+            <td class="py-2.5 px-3">
+              <a href="tel:${escapeHtml(u.phone)}" class="font-bold text-blue-700 hover:underline">${escapeHtml(u.phone)}</a>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-md bg-cyan-50 border border-cyan-200 text-cyan-950 text-[11px] font-extrabold">
+                ${escapeHtml(u.site || 'Nizampur-pop')}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-slate-700">${escapeHtml(u.pkg)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">৳${Number(u.bill) || 0}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeStyle}">${escapeHtml(u.status)}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              ${canEdit ? `<button onclick="openEditModal(${u.originalIndex})" class="btn-press px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Edit</button>` : ''}
+              ${canDelete ? `<button onclick="deleteUser(${u.originalIndex})" class="btn-press px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">Del</button>` : ''}
+              ${(!canEdit && !canDelete) ? `<span class="text-[11px] font-bold text-slate-400">View</span>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateBulkBar();
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+    }
+
+    document.getElementById('addCustomerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let phone = document.getElementById('inPhone').value.trim();
+      if (phone && !phone.startsWith('0') && phone.length === 10) phone = '0' + phone;
+
+      const defaultSite = (currentSession.assignedSite && currentSession.assignedSite.toUpperCase() !== 'ALL')
+        ? currentSession.assignedSite
+        : document.getElementById('inSite').value;
+
+      users.unshift({
+        clientCode: document.getElementById('inClientCode').value.trim(),
+        pppoe: document.getElementById('inPppoe').value.trim(),
+        name: document.getElementById('inName').value.trim(),
+        phone: phone,
+        site: defaultSite || 'Nizampur-pop',
+        pkg: document.getElementById('inPackage').value.trim() || 'Family+',
+        bill: Number(document.getElementById('inBill').value) || 0,
+        status: document.getElementById('inStatus').value
+      });
+
+      saveState();
+      populatePopDropdowns();
+      e.target.reset();
+      if (currentSession.assignedSite && currentSession.assignedSite.toUpperCase() !== 'ALL') {
+        document.getElementById('inSite').value = currentSession.assignedSite;
+      }
+      renderTable();
+      switchTab('dashboard');
+    });
+
+    function openEditModal(idx) {
+      const u = users[idx];
+      populatePopDropdowns();
+      document.getElementById('editIndex').value = idx;
+      document.getElementById('editClientCode').value = u.clientCode;
+      document.getElementById('editPppoe').value = u.pppoe;
+      document.getElementById('editName').value = u.name;
+      document.getElementById('editPhone').value = u.phone;
+      document.getElementById('editSite').value = u.site || POP_LIST[0];
+      document.getElementById('editPackage').value = u.pkg;
+      document.getElementById('editBill').value = u.bill;
+      document.getElementById('editStatus').value = u.status;
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    document.getElementById('editCustomerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editIndex').value);
+      users[idx] = {
+        clientCode: document.getElementById('editClientCode').value.trim(),
+        pppoe: document.getElementById('editPppoe').value.trim(),
+        name: document.getElementById('editName').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+        site: document.getElementById('editSite').value,
+        pkg: document.getElementById('editPackage').value.trim(),
+        bill: Number(document.getElementById('editBill').value) || 0,
+        status: document.getElementById('editStatus').value
+      };
+      saveState();
+      populatePopDropdowns();
+      closeEditModal();
+      renderTable();
+    });
+
+    function deleteUser(idx) {
+      if (confirm('Delete this customer?')) {
+        users.splice(idx, 1);
+        selectedUserIndices.clear();
+        saveState();
+        renderTable();
+      }
+    }
+
+    function clearAllUsers() {
+      if (confirm('Delete ALL customer records?')) {
+        users = [];
+        selectedUserIndices.clear();
+        saveState();
+        renderTable();
+      }
+    }
+
+    // ==================== POP STAFF MANAGEMENT ====================
+    function loadAccessSettings() {
+      document.getElementById('setAdminUser').value = authConfig.adminUser;
+      document.getElementById('setAdminPass').value = authConfig.adminPass;
+      document.getElementById('firebaseUrlInput').value = firebaseUrl || '';
+    }
+
+    document.getElementById('adminAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      authConfig.adminUser = document.getElementById('setAdminUser').value.trim();
+      authConfig.adminPass = document.getElementById('setAdminPass').value.trim();
+      saveState();
+      alert('Admin Username & Password updated!');
+    });
+
+    document.getElementById('addStaffForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newStaffName').value.trim();
+      const assignedSite = document.getElementById('newStaffSite').value || 'ALL';
+      const username = document.getElementById('newStaffUser').value.trim();
+      const password = document.getElementById('newStaffPass').value.trim();
+
+      if (username === authConfig.adminUser || (authConfig.staffList || []).some(s => s.username === username)) {
+        alert('Username already exists!');
+        return;
+      }
+
+      if (!authConfig.staffList) authConfig.staffList = [];
+      authConfig.staffList.push({
+        name,
+        assignedSite,
+        username,
+        password,
+        permissions: {
+          add: document.getElementById('newPermAdd').checked,
+          edit: document.getElementById('newPermEdit').checked,
+          delete: document.getElementById('newPermDelete').checked,
+          excel: document.getElementById('newPermExcel').checked
+        }
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById('newPermAdd').checked = true;
+      document.getElementById('newPermEdit').checked = true;
+      renderStaffTable();
+      alert(`Staff "${name}" (${assignedSite}) created!`);
+    });
+
+    function renderStaffTable() {
+      const list = authConfig.staffList || [];
+      document.getElementById('staffCountBadge').textContent = list.length;
+      const tbody = document.getElementById('staffTableBody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs font-bold">No staff accounts yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const p = s.permissions || {};
+        const badges = [
+          p.add ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Add</span>` : '',
+          p.edit ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-extrabold">Edit</span>` : '',
+          p.delete ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">Del</span>` : '',
+          p.excel ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">Excel</span>` : ''
+        ].filter(Boolean).join(' ');
+
+        const siteDisplay = (s.assignedSite || 'ALL').toUpperCase() === 'ALL' ? 'ALL POPs' : s.assignedSite;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(s.name)}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-950 text-[11px] font-extrabold">${escapeHtml(siteDisplay)}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-code text-[11px] font-bold">${escapeHtml(s.username)}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded border border-slate-300 bg-slate-50 font-code text-[11px] font-bold text-slate-900">${escapeHtml(s.password)}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex flex-wrap gap-1">
+                ${badges || `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">View</span>`}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              <button onclick="openEditStaffModal(${idx})" class="btn-press px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Edit</button>
+              <button onclick="deleteStaff(${idx})" class="btn-press px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openEditStaffModal(idx) {
+      const s = authConfig.staffList[idx];
+      populatePopDropdowns();
+      document.getElementById('editStaffIndex').value = idx;
+      document.getElementById('editStaffName').value = s.name;
+      document.getElementById('editStaffSite').value = s.assignedSite || 'ALL';
+      document.getElementById('editStaffUser').value = s.username;
+      document.getElementById('editStaffPass').value = s.password;
+      document.getElementById('editPermAdd').checked = Boolean(s.permissions?.add);
+      document.getElementById('editPermEdit').checked = Boolean(s.permissions?.edit);
+      document.getElementById('editPermDelete').checked = Boolean(s.permissions?.delete);
+      document.getElementById('editPermExcel').checked = Boolean(s.permissions?.excel);
+      document.getElementById('editStaffModal').classList.remove('hidden');
+    }
+
+    function closeEditStaffModal() {
+      document.getElementById('editStaffModal').classList.add('hidden');
+    }
+
+    document.getElementById('editStaffForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editStaffIndex').value);
+      authConfig.staffList[idx] = {
+        name: document.getElementById('editStaffName').value.trim(),
+        assignedSite: document.getElementById('editStaffSite').value || 'ALL',
+        username: document.getElementById('editStaffUser').value.trim(),
+        password: document.getElementById('editStaffPass').value.trim(),
+        permissions: {
+          add: document.getElementById('editPermAdd').checked,
+          edit: document.getElementById('editPermEdit').checked,
+          delete: document.getElementById('editPermDelete').checked,
+          excel: document.getElementById('editPermExcel').checked
+        }
+      };
+      saveState();
+      closeEditStaffModal();
+      renderStaffTable();
+    });
+
+    function deleteStaff(idx) {
+      if (confirm('Remove this staff?')) {
+        authConfig.staffList.splice(idx, 1);
+        saveState();
+        renderStaffTable();
+      }
+    }
+
+    // ==================== SMART EXCEL IMPORT & EXPORT ====================
+    function detectHeaderRowIndex(matrix) {
+      const knownHeaders = ['cust id', 'client code', 'username', 'pppoe', 'mobile', 'phone', 'package', 'net bill', 'status', 'pop'];
+      let bestRowIdx = 0;
+      let bestScore = -1;
+
+      const scanLimit = Math.min(matrix.length, 10);
+      for (let r = 0; r < scanLimit; r++) {
+        const rowCells = matrix[r].map(c => String(c || '').trim().toLowerCase());
+        let score = 0;
+        rowCells.forEach(cell => {
+          if (knownHeaders.some(k => cell === k || cell.includes(k))) score++;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestRowIdx = r;
+        }
+      }
+      return bestRowIdx;
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('selectedFileName').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+        if (!matrix || matrix.length < 2) {
+          alert('Excel file is empty!');
+          return;
+        }
+
+        const headerRowIdx = detectHeaderRowIndex(matrix);
+        document.getElementById('detectedHeaderInfo').textContent = `Row ${headerRowIdx + 1}`;
+
+        excelHeaders = matrix[headerRowIdx].map((h, i) => String(h).trim() || `Column ${i + 1}`);
+        rawExcelRows = matrix.slice(headerRowIdx + 1).filter(r => r.some(cell => String(cell).trim() !== ''));
+
+        if (rawExcelRows.length === 0) {
+          alert('No rows found below header!');
+          return;
+        }
+
+        populateColumnSelectors();
+        refreshPreviewTable();
+        document.getElementById('excelPreviewCard').classList.remove('hidden');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function populateColumnSelectors() {
+      const selectors = [
+        { id: 'mapClientCode', exact: ['cust id', 'client code', 'code', 'cid'], partial: ['cust', 'client', 'code'] },
+        { id: 'mapPppoe', exact: ['username', 'pppoe', 'user id', 'login'], partial: ['pppoe', 'user', 'login'] },
+        { id: 'mapName', exact: ['name', 'customer name', 'subscriber'], partial: ['name', 'customer'] },
+        { id: 'mapPhone', exact: ['mobile', 'phone', 'phone number', 'contact'], partial: ['mobile', 'phone', 'contact', 'number'] },
+        { id: 'mapSite', exact: ['pop', 'site', 'area', 'zone'], partial: ['pop', 'site', 'area', 'zone'] },
+        { id: 'mapPackage', exact: ['package', 'plan', 'speed'], partial: ['package', 'plan', 'pkg'] },
+        { id: 'mapBill', exact: ['net bill', 'bill', 'monthly bill', 'amount'], partial: ['bill', 'amount', 'price'] },
+        { id: 'mapStatus', exact: ['status', 'state'], partial: ['status', 'state'] }
+      ];
+
+      selectors.forEach(sel => {
+        const el = document.getElementById(sel.id);
+        el.innerHTML = `<option value="-1">-- None --</option>` +
+          excelHeaders.map((h, idx) => `<option value="${idx}">${escapeHtml(h)}</option>`).join('');
+
+        let matchedIdx = excelHeaders.findIndex(h => sel.exact.includes(h.toLowerCase()));
+        if (matchedIdx === -1) {
+          matchedIdx = excelHeaders.findIndex(h => sel.partial.some(k => h.toLowerCase().includes(k)));
+        }
+        if (matchedIdx !== -1) el.value = matchedIdx;
+      });
+    }
+
+    function getMappedExcelUsers() {
+      const idxCode = Number(document.getElementById('mapClientCode').value);
+      const idxPppoe = Number(document.getElementById('mapPppoe').value);
+      const idxName = Number(document.getElementById('mapName').value);
+      const idxPhone = Number(document.getElementById('mapPhone').value);
+      const idxSite = Number(document.getElementById('mapSite').value);
+      const idxPkg = Number(document.getElementById('mapPackage').value);
+      const idxBill = Number(document.getElementById('mapBill').value);
+      const idxStatus = Number(document.getElementById('mapStatus').value);
+
+      const fallbackSite = (currentSession.assignedSite && currentSession.assignedSite.toUpperCase() !== 'ALL')
+        ? currentSession.assignedSite
+        : 'Nizampur-pop';
+
+      return rawExcelRows.map((row, i) => {
+        let rawPhone = idxPhone >= 0 ? String(row[idxPhone] ?? '').trim() : '';
+        if (rawPhone && /^\d{10}$/.test(rawPhone)) rawPhone = '0' + rawPhone;
+
+        let rawStatus = idxStatus >= 0 ? String(row[idxStatus] ?? '').trim() : 'Active';
+        const lowerStatus = rawStatus.toLowerCase();
+        if (lowerStatus.includes('act')) rawStatus = 'Active';
+        else if (lowerStatus.includes('exp')) rawStatus = 'Expired';
+        else if (lowerStatus.includes('free')) rawStatus = 'Free';
+        else if (lowerStatus.includes('pend')) rawStatus = 'Pending';
+        else rawStatus = rawStatus || 'Active';
+
+        const pppoeVal = idxPppoe >= 0 && String(row[idxPppoe]).trim() ? String(row[idxPppoe]).trim() : `user_${100 + i}`;
+        const nameVal = idxName >= 0 && String(row[idxName]).trim() ? String(row[idxName]).trim() : pppoeVal;
+        const siteVal = idxSite >= 0 && String(row[idxSite]).trim() ? String(row[idxSite]).trim() : fallbackSite;
+
+        return {
+          clientCode: idxCode >= 0 && String(row[idxCode]).trim() ? String(row[idxCode]).trim() : `CL-${1001 + users.length + i}`,
+          pppoe: pppoeVal,
+          name: nameVal,
+          phone: rawPhone || 'N/A',
+          site: siteVal,
+          pkg: idxPkg >= 0 && String(row[idxPkg]).trim() ? String(row[idxPkg]).trim() : 'Family+',
+          bill: idxBill >= 0 ? Number(String(row[idxBill]).replace(/[^\d.]/g, '')) || 0 : 500,
+          status: rawStatus
+        };
+      });
+    }
+
+    function refreshPreviewTable() {
+      const mapped = getMappedExcelUsers();
+      document.getElementById('previewCount').textContent = mapped.length;
+      document.getElementById('previewTableBody').innerHTML = mapped.slice(0, 65).map(u => `
+        <tr>
+          <td class="p-2 font-bold">${escapeHtml(u.clientCode)}</td>
+          <td class="p-2 font-code font-bold text-indigo-950">${escapeHtml(u.pppoe)}</td>
+          <td class="p-2 font-semibold">${escapeHtml(u.name)}</td>
+          <td class="p-2">${escapeHtml(u.phone)}</td>
+          <td class="p-2 font-bold text-cyan-900">${escapeHtml(u.site)}</td>
+          <td class="p-2">${escapeHtml(u.pkg)}</td>
+          <td class="p-2 font-bold">৳${u.bill}</td>
+          <td class="p-2 font-bold">${escapeHtml(u.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function confirmExcelImport() {
+      const imported = getMappedExcelUsers();
+      if (imported.length === 0) return;
+      users = [...imported, ...users];
+      saveState();
+      populatePopDropdowns();
+      document.getElementById('excelPreviewCard').classList.add('hidden');
+      document.getElementById('excelFileInput').value = '';
+      document.getElementById('selectedFileName').textContent = '.xlsx, .xls, .csv';
+      renderTable();
+      switchTab('dashboard');
+      alert(`${imported.length} customers imported!`);
+    }
+
+    function downloadSampleExcel() {
+      const sampleData = [
+        { 'Cust ID': 'lkp1248', 'Username': 'g@masum-rm', 'Name': 'g@masum-rm', 'Mobile': '01758656561', 'POP': 'Nizampur-pop', 'Package': 'All Rounder-D', 'Net Bill': 500, 'Status': 'Active' },
+        { 'Cust ID': 'lkp1350', 'Username': 'g@shamim-rm', 'Name': 'MD. SHAMIM', 'Mobile': '01988505217', 'POP': 'Saratola-pop', 'Package': 'Family+', 'Net Bill': 500, 'Status': 'Expired' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sampleData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Customers');
+      XLSX.writeFile(wb, '3LINK_Sample_Users.xlsx');
+    }
+
+    function exportUsersToExcel() {
+      const exportData = users.map(u => ({
+        'Cust ID': u.clientCode,
+        'Username': u.pppoe,
+        'Name': u.name,
+        'Mobile': u.phone,
+        'POP': u.site || 'Nizampur-pop',
+        'Package': u.pkg,
+        'Net Bill': u.bill,
+        'Status': u.status
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '3LINK_Customers');
+      XLSX.writeFile(wb, '3LINK_NETWORKS_Users_Backup.xlsx');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
